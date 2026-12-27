@@ -1,0 +1,102 @@
+{% extends "shop/base.html" %}
+{% block title %}Buyurtma berish — Tovuq do‘koni{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Buyurtma berish</h1>
+    <p class="page-subtitle">Yetkazib berish manzilini va to‘lov usulini tanlang</p>
+  </div>
+</div>
+
+<form method="post" class="checkout-grid">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+
+  <div class="card" style="display:grid; gap:0.9rem;">
+    <div>
+      <label class="field-label" for="type">Olish usuli</label>
+      <select name="type" id="type" class="field" aria-label="Olish usuli">
+        <option value="delivery">Yetkazib berish</option>
+        <option value="pickup">Olib ketish</option>
+      </select>
+    </div>
+
+    <div id="geo" style="display:grid; gap:0.85rem;">
+      <div>
+        <p style="margin:0 0 0.45rem; font-weight:700; font-size:0.94rem;">Xaritada yetkaziladigan joyni bosing</p>
+        <div id="map" class="map-box"></div>
+      </div>
+
+      <button type="button" id="loc" class="btn btn-secondary">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+        </svg>
+        Turgan joyimni belgilash
+      </button>
+
+      <div>
+        <label class="field-label" for="address-input">Manzil va mo‘ljal</label>
+        <input id="address-input" name="address" class="field" placeholder="Masalan, Chilonzor 5, 12-uy, 3-xonadon" aria-label="Manzil">
+      </div>
+
+      <input type="hidden" name="lat" id="lat">
+      <input type="hidden" name="lng" id="lng">
+      <p id="fee" class="fee-banner" aria-live="polite">2 km gacha bepul, keyin har km 5 000 so‘m.</p>
+    </div>
+  </div>
+
+  <div class="card" style="display:grid; gap:0.95rem;">
+    <div>
+      <label class="field-label" for="payment_time">To‘lov vaqti</label>
+      <select id="payment_time" name="payment_time" class="field" aria-label="To‘lov vaqti">
+        <option value="after">Tortilgandan keyin to‘layman</option>
+        <option value="before">Oldindan to‘layman</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="payment_method">To‘lov turi</label>
+      <select id="payment_method" name="payment_method" class="field" aria-label="To‘lov turi">
+        <option value="click">Click</option>
+        <option value="payme">Payme</option>
+        <option value="cash">Naqd (qabulda)</option>
+        <option value="card">Karta (qabulda)</option>
+      </select>
+    </div>
+
+    <div class="amount-highlight" style="margin:0.25rem 0;">
+      <div>
+        <div style="font-size:0.84rem; color:var(--muted); font-weight:600;">Taxminiy summa</div>
+        <div class="amount-val">{{ total|floatformat:"0g" }} so‘m</div>
+      </div>
+      <span class="badge badge-yolk">Tortilgach aniqlanadi</span>
+    </div>
+
+    <p style="margin:0; font-size:0.84rem; color:var(--muted);">
+      Kg mahsulotlar narxi xodim tomonidan tarozida tortilgach yakuniy ko‘rinishga keladi.
+    </p>
+
+    <button class="btn btn-full">Buyurtmani tasdiqlash</button>
+  </div>
+</form>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), B={lat:Number("{{ branch.lat|stringformat:'f' }}"),lng:Number("{{ branch.lng|stringformat:'f' }}")}, K=Number("{{ distance_k|stringformat:'f' }}")||1.3;
+const map=L.map("map").setView([B.lat,B.lng],13); let mark;
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+function pick(lat,lng){
+ mark?mark.setLatLng([lat,lng]):mark=L.marker([lat,lng]).addTo(map);
+ $("lat").value=lat.toFixed(6);$("lng").value=lng.toFixed(6);
+ const r=x=>x*Math.PI/180, a=Math.sin(r(lat-B.lat)/2)**2+Math.cos(r(B.lat))*Math.cos(r(lat))*Math.sin(r(lng-B.lng)/2)**2;
+ const km=12742*Math.asin(Math.sqrt(a))*K;
+ $("fee").textContent=`Masofa: ${km.toFixed(1)} km. Yetkazish: ${(Math.ceil(Math.max(0,km-2))*5000).toLocaleString("ru")} so‘m.`;
+}
+map.on("click",e=>pick(e.latlng.lat,e.latlng.wrap().lng));
+$("loc").onclick=()=>navigator.geolocation.getCurrentPosition(({coords:c})=>{pick(c.latitude,c.longitude);map.setView([c.latitude,c.longitude],16)},()=>$("fee").textContent="Joylashuv olinmadi. Joyni xaritada o‘zingiz bosing.");
+$("type").onchange=e=>{$("geo").hidden=e.target.value==="pickup";map.invalidateSize()};
+$("type").form.onsubmit=e=>{if($("type").value==="delivery"&&!$("lat").value){e.preventDefault();$("fee").textContent="Avval xaritada joyni belgilang.";$("map").scrollIntoView()}};
+document.querySelector("[name=payment_time]").onchange=e=>document.querySelectorAll("[value=cash],[value=card]").forEach(o=>{o.disabled=e.target.value==="before";if(o.selected&&o.disabled)o.parentNode.value="click"});
+</script>
+{% endblock %}

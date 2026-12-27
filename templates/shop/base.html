@@ -1,0 +1,61 @@
+{% load static %}<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Tovuq do‘koni{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="{% url 'catalog' %}" class="brand-link">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11h18M5 11l1.5-5.5A2 2 0 0 1 8.4 4h7.2a2 2 0 0 1 1.9 1.5L19 11"/>
+            <path d="M5 11v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>
+            <path d="M9 15h6"/>
+          </svg>
+        </span>
+        <span>Tovuq do‘koni</span>
+      </a>
+
+      <form action="{% url 'catalog' %}" class="header-search">
+        <svg class="header-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input name="q" value="{{ request.GET.q }}" placeholder="Mahsulot qidirish..." aria-label="Qidiruv">
+      </form>
+
+      <nav class="header-nav" aria-label="Asosiy navigatsiya">
+        <a href="{% url 'catalog' %}" class="nav-pill nav-pill-hide-xs {% if request.resolver_match.url_name == 'catalog' %}active{% endif %}">Katalog</a>
+        <a href="{% url 'panel' %}" class="nav-pill {% if request.resolver_match.url_name == 'panel' %}active{% endif %}">Panel</a>
+        <a href="{% url 'courier' %}" class="nav-pill {% if request.resolver_match.url_name == 'courier' %}active{% endif %}">Kuryer</a>
+        <a href="{% url 'cart' %}" class="cart-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+          </svg>
+          <span>Savat</span>
+          <span id="cart-count" class="cart-count-pill">{{ cart_count|default:0 }}</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    {% for m in messages %}
+      <p class="alert-msg">{{ m }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    Tovuq do‘koni — halol va yangi tovuq mahsulotlari
+  </footer>
+</body>
+</html>

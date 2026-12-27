@@ -1,0 +1,42 @@
+{% extends "shop/base.html" %}
+{% block title %}Katalog — Tovuq do‘koni{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Yangi tovuq mahsulotlari</h1>
+    <p class="page-subtitle">{{ branch.name }} • Tez yetkazib berish yoki olib ketish</p>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <select name="branch" class="field" aria-label="Filial" onchange="this.form.submit()">
+    {% for b in branches %}
+      <option value="{{ b.pk }}" {% if b.pk == branch.pk %}selected{% endif %}>{{ b.name }}</option>
+    {% endfor %}
+  </select>
+  <input name="q" value="{{ request.GET.q }}" class="field" placeholder="Masalan, son go‘shti" aria-label="Qidiruv">
+  <button class="btn">Qidirish</button>
+</form>
+
+<div class="product-grid">
+  {% for s in stocks %}
+    {% include "shop/partials/product_card.html" %}
+  {% empty %}
+    <div class="card empty-state" style="grid-column: 1 / -1;">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+      </div>
+      <p style="margin:0; font-weight:700; color:var(--ink);">Mahsulot topilmadi</p>
+      <p style="margin:0.35rem 0 0; font-size:0.9rem;">Boshqa filial yoki qidiruv so‘zini sinab ko‘ring.</p>
+    </div>
+  {% endfor %}
+</div>
+
+{% if page_obj.has_next %}
+  <div style="margin-top:1.5rem; text-align:center;">
+    <a class="btn btn-secondary" href="?branch={{ branch.pk }}&q={{ request.GET.q|urlencode }}&page={{ page_obj.next_page_number }}">Keyingi sahifa</a>
+  </div>
+{% endif %}
+{% endblock %}

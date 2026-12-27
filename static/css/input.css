@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@source "../../templates";
+@theme { --color-brand:#b3261e; --color-yolk:#ffc531; --color-soft:#f5f4f1; --color-ink:#1f2421; --font-sans:"Onest",system-ui,sans-serif; }
+@layer components {
+  .btn { @apply rounded-xl bg-brand px-4 py-3 font-semibold text-white cursor-pointer focus-visible:outline-3 focus-visible:outline-yolk; }
+  .field { @apply w-full rounded-xl border border-black/15 bg-white px-3 py-3; }
+}
